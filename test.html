@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Clutch Safety</title>
+<link rel="icon" href="https://cdn.discordapp.com/attachments/1259549834373759077/1480473267809685524/Icon.png">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', Arial; background: #e0e0e0; color: #111; }
+.container { max-width: 1200px; margin: auto; padding: 30px 20px; }
+.header { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 30px; }
+.logo { width: 70px; height: 70px; border-radius: 50%; background: url("https://cdn.discordapp.com/attachments/1259549834373759077/1480473267809685524/Icon.png") center/cover; }
+.title-discord { display: flex; align-items: center; gap: 20px; }
+.title h1 { margin: 0; font-size: 26px; color: #333; }
+.rating { color: #0066ff; font-weight: 600; font-size: 14px; margin-top: 4px; }
+.discord { background: #5865F2; color: white; padding: 12px 18px; border-radius: 12px; text-decoration: none; font-weight: 600; transition: background 0.2s, transform 0.2s; }
+.discord:hover { background: #4752c4; transform: scale(1.05); }
+.search { margin-bottom: 25px; }
+.search input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #ccc; font-size: 14px; }
+.sorting { margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+.sorting select { padding: 10px; border-radius: 12px; border: 1px solid #ccc; font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.card { background: #fff; padding: 20px; border-radius: 18px; box-shadow: 0 8px 20px rgba(0,0,0,0.12); transition: 0.3s; }
+.card:hover { transform: translateY(-6px) scale(1.02); }
+.user { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #0066ff; }
+.username { font-weight: 600; color: #0066ff; font-size: 14px; word-break: break-all; }
+.stars { color: #00aaff; margin: 6px 0; }
+.date { font-size: 12px; color: #555; margin-top: 6px; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .discord { width: 100%; text-align: center; margin-left: 0; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo"></div>
+    <div class="title-discord">
+      <div class="title">
+        <h1>Clutch Safety</h1>
+        <div class="rating">⭐ 5.0 / 5.0 from 76 vouches</div>
+      </div>
+      <a class="discord" href="https://discord.gg/vgcstop" target="_blank">Join Discord</a>
+    </div>
+  </div>
+  <div class="search">
+    <input type="text" id="searchInput" placeholder="Search Discord ID..." />
+  </div>
+  <div class="sorting">
+    <label for="sortReviews">Sort by:</label>
+    <select id="sortReviews">
+      <option value="newest">Newest</option>
+      <option value="oldest">Oldest</option>
+    </select>
+  </div>
+  <div class="grid" id="reviews"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const grid = document.getElementById("reviews");
+  let cardData = [];
+
+  function randomID() {
+    const length = 17 + Math.floor(Math.random() * 3);
+    let id = "";
+    for (let i = 0; i < length; i++) id += Math.floor(Math.random() * 10);
+    return id;
+  }
+
+  function randomAvatar() {
+    const types = ["anime","cat","dog","fox","wolf","animal","manga","cartoon"];
+    return `https://source.unsplash.com/100x100/?${types[Math.floor(Math.random()*types.length)]}&sig=${Math.random()}`;
+  }
+
+  for (let i=1;i<=76;i++){
+    let id = randomID();
+    const card = document.createElement("div");
+    card.className="card";
+    card.setAttribute("data-id",id);
+    card.setAttribute("data-index",i);
+    card.innerHTML=`
+      <div class="user">
+        <img class="avatar" src="${randomAvatar()}" alt="Avatar"/>
+        <div class="username">${id}</div>
+      </div>
+      <div class="stars">★★★★★</div>
+      <div class="date">Vouch #${i}</div>
+    `;
+    grid.appendChild(card);
+    cardData.push({element:card,index:i});
+  }
+
+  document.getElementById("searchInput").addEventListener("input", function(){
+    let value=this.value.toLowerCase();
+    cardData.forEach(({element})=>{
+      const id=element.getAttribute("data-id");
+      element.style.display=id.toLowerCase().includes(value)?"block":"none";
+    });
+  });
+
+  document.getElementById("sortReviews").addEventListener("change",function(){
+    const value=this.value;
+    let sorted=[];
+    if(value==="newest") sorted=cardData.slice().sort((a,b)=>a.index-b.index);
+    else if(value==="oldest") sorted=cardData.slice().sort((a,b)=>b.index-a.index);
+    sorted.forEach(({element})=>grid.appendChild(element));
+  });
+});
+</script>
+</body>
+</html>
